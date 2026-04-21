@@ -1,9 +1,45 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Hello World</title>
+        <!-- Tailwind CSS -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <!-- HTMX -->
+        <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+        <!-- Alpine.js -->
+        <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     </head>
-    <body>
-        <h1>{{ message }}</h1>
+    <body class="bg-gray-100 min-h-screen flex items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
+            <h1 class="text-3xl font-bold text-blue-600 mb-4">{{ message }}</h1>
+
+            <div class="space-y-6">
+                <!-- Alpine.js の例 -->
+                <div x-data="{ open: false }" class="border-t pt-4">
+                    <button @click="open = !open"
+                            class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded transition duration-200">
+                        Alpine.js で表示切替
+                    </button>
+                    <p x-show="open" x-transition class="mt-2 text-gray-700">
+                        これは Alpine.js によって制御されています。
+                    </p>
+                </div>
+
+                <!-- HTMX の例 -->
+                <div class="border-t pt-4">
+                    <button hx-get="/clicked"
+                            hx-target="#htmx-result"
+                            hx-swap="innerHTML"
+                            class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded transition duration-200">
+                        HTMX でサーバーから取得
+                    </button>
+                    <div id="htmx-result" class="mt-2 text-gray-700 italic">
+                        ここにサーバーからのレスポンスが表示されます。
+                    </div>
+                </div>
+            </div>
+        </div>
     </body>
 </html>
