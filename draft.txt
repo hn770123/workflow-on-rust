@@ -1,0 +1,7 @@
+Rust + SQLite + S3 + Lambda (or オンプレ)
+
+
+step 1 hello world のソースとテストを作成
+step 2 ビルド＆デプロイ
+step 3 ユーザー認証（sqlite）、パスワード更新
+step 4 Cognito との連携
