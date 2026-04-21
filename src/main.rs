@@ -1,11 +1,11 @@
 use askama::Template;
 use axum::{
+    Router,
     http::StatusCode,
     response::{Html, IntoResponse, Response},
     routing::get,
-    Router,
 };
-use lambda_http::{run, Error};
+use lambda_http::{Error, run};
 use std::env;
 use std::net::SocketAddr;
 
@@ -38,13 +38,22 @@ where
 /// / へのアクセスをハンドルする
 async fn hello_handler() -> impl IntoResponse {
     HtmlTemplate(HelloTemplate {
-        message: "Hello, World!".to_string(),
+        message: "Hello, HTMX + Alpine.js!".to_string(),
     })
+}
+
+/// HTMXからのリクエストに応じて部分的なHTMLを返す
+async fn clicked_handler() -> impl IntoResponse {
+    Html(
+        "<span class='text-red-500 font-bold'>HTMXによってサーバーから取得されたコンテンツです。</span>",
+    )
 }
 
 /// アプリケーションのルーターを作成する
 fn app() -> Router {
-    Router::new().route("/", get(hello_handler))
+    Router::new()
+        .route("/", get(hello_handler))
+        .route("/clicked", get(clicked_handler))
 }
 
 #[tokio::main]
@@ -92,6 +101,32 @@ mod tests {
 
         let body = response.into_body().collect().await.unwrap().to_bytes();
         let body_str = String::from_utf8(body.to_vec()).unwrap();
-        assert!(body_str.contains("<h1>Hello, World!</h1>"));
+        // 更新されたメッセージが含まれているか確認
+        assert!(body_str.contains("Hello, HTMX + Alpine.js!"));
+        // CDNのリンクが含まれているか確認
+        assert!(body_str.contains("https://cdn.tailwindcss.com"));
+        assert!(body_str.contains("htmx.org"));
+        assert!(body_str.contains("alpinejs"));
+    }
+
+    #[tokio::test]
+    async fn test_clicked_endpoint() {
+        let app = app();
+
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri("/clicked")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::OK);
+
+        let body = response.into_body().collect().await.unwrap().to_bytes();
+        let body_str = String::from_utf8(body.to_vec()).unwrap();
+        assert!(body_str.contains("HTMXによってサーバーから取得されたコンテンツです。"));
     }
 }
