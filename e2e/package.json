@@ -8,6 +8,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.49.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.3"
   }
 }
