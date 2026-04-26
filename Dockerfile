@@ -1,6 +1,6 @@
 # ビルドステージ
-# edition2024 および依存関係の要求を満たすため、Rust 1.94 以上のイメージを使用
-FROM rust:1.94-slim AS builder
+# edition2024 および依存関係の要求を満たすため、Rust 1.88 以上のイメージを使用
+FROM rust:1.85-slim AS builder
 
 WORKDIR /app
 
@@ -13,6 +13,9 @@ RUN mkdir src && echo "fn main() {}" > src/main.rs && cargo build --release && r
 # ソースコードとテンプレートをコピー
 COPY src ./src
 COPY templates ./templates
+
+# ソースコードが更新されたことを認識させるため touch する
+RUN touch src/main.rs
 
 # アプリケーションのビルド
 RUN cargo build --release
