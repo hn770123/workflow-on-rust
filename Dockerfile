@@ -1,5 +1,6 @@
 # ビルドステージ
-FROM rust:1.84-slim AS builder
+# edition2024 をサポートするため、Rust 1.85 以上のイメージを使用
+FROM rust:1.85-slim AS builder
 
 WORKDIR /app
 
