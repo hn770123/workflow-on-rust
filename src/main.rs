@@ -1,3 +1,8 @@
+//! # Webアプリケーションのメインモジュール
+//!
+//! このモジュールは、Axumを使用したWebサーバーの構築、
+//! AWS Lambdaへの対応、および各ルートのハンドラを定義します。
+
 use askama::Template;
 use axum::{
     Router,
@@ -56,6 +61,10 @@ fn app() -> Router {
         .route("/clicked", get(clicked_handler))
 }
 
+/// メインエントリーポイント
+///
+/// ログの初期化を行い、実行環境(Lambda または ローカル)に応じて
+/// サーバーを起動します。
 #[tokio::main]
 async fn main() -> Result<(), Error> {
     // ログの初期化
